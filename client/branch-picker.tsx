@@ -26,8 +26,8 @@ function OptionRow({
       accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 34,
-        paddingHorizontal: 8,
+        minHeight: 38,
+        paddingHorizontal: 10,
         flexDirection: "row",
         alignItems: "center",
         gap: 8,
@@ -41,7 +41,7 @@ function OptionRow({
     >
       <Icon
         name={icon}
-        size={13}
+        size={15}
         color={selected ? theme.colors.accent : theme.colors.foregroundMuted}
       />
       <Text
@@ -51,7 +51,7 @@ function OptionRow({
           flex: 1,
           minWidth: 0,
           color: selected ? theme.colors.foreground : theme.colors.foregroundMuted,
-          fontSize: 12,
+          fontSize: 14,
           fontWeight: selected ? "600" : "400",
         }}
       >
@@ -66,12 +66,12 @@ function OptionRow({
             backgroundColor: `${theme.colors.accent}18`,
           }}
         >
-          <Text style={{ color: theme.colors.accent, fontSize: 9.5, fontWeight: "600" }}>
+          <Text style={{ color: theme.colors.accent, fontSize: 11, fontWeight: "600" }}>
             {detail}
           </Text>
         </View>
       ) : null}
-      {selected ? <Icon name="Check" size={13} color={theme.colors.accent} /> : null}
+      {selected ? <Icon name="Check" size={15} color={theme.colors.accent} /> : null}
     </Pressable>
   );
 }
@@ -94,9 +94,9 @@ function BranchSection({
     <View style={{ gap: 3 }}>
       <Text
         style={{
-          paddingHorizontal: 8,
+          paddingHorizontal: 10,
           color: theme.colors.foregroundMuted,
-          fontSize: 9.5,
+          fontSize: 11,
           fontWeight: "700",
           letterSpacing: 0.65,
         }}
@@ -144,7 +144,7 @@ export function BranchPicker({
   return (
     <Modal
       title="Branch history"
-      icon={<Icon name="GitBranch" size={16} color={theme.colors.foregroundMuted} />}
+      icon={<Icon name="GitBranch" size={18} color={theme.colors.foregroundMuted} />}
       open={open}
       onOpenChange={onOpenChange}
     >

@@ -68,7 +68,7 @@ export function CommitDetails({
       <View style={{ flex: 1, minWidth: 0 }}>
         <View
           style={{
-            height: 34,
+            height: 38,
             paddingLeft: 12,
             paddingRight: 6,
             flexDirection: "row",
@@ -79,7 +79,7 @@ export function CommitDetails({
         >
           <Text
             numberOfLines={1}
-            style={{ flex: 1, color: theme.colors.foreground, fontSize: 11, fontWeight: "600" }}
+            style={{ flex: 1, color: theme.colors.foreground, fontSize: 13, fontWeight: "600" }}
           >
             {row.shortHash} · {row.subject}
           </Text>
@@ -100,20 +100,22 @@ export function CommitDetails({
             <ActivityIndicator size="small" color={theme.colors.foregroundMuted} />
           </View>
         ) : error ? (
-          <Text style={{ padding: 12, color: theme.colors.statusDanger, fontSize: 11 }}>{error}</Text>
+          <Text style={{ padding: 12, color: theme.colors.statusDanger, fontSize: 12.5 }}>
+            {error}
+          </Text>
         ) : files.length === 0 ? (
-          <Text style={{ padding: 12, color: theme.colors.foregroundMuted, fontSize: 11 }}>
+          <Text style={{ padding: 12, color: theme.colors.foregroundMuted, fontSize: 12.5 }}>
             No file changes
           </Text>
         ) : (
-          <ScrollView style={{ maxHeight: DETAILS_MAX_HEIGHT - 34 }}>
+          <ScrollView style={{ maxHeight: DETAILS_MAX_HEIGHT - 38 }}>
             {files.map((file) => (
               <Pressable
                 key={`${file.status}:${file.path}`}
                 accessibilityRole={onSelectPath ? "button" : undefined}
                 onPress={onSelectPath ? () => onSelectPath(file) : undefined}
                 style={{
-                  minHeight: 28,
+                  minHeight: 34,
                   paddingHorizontal: 12,
                   paddingVertical: 5,
                   flexDirection: "row",
@@ -125,9 +127,9 @@ export function CommitDetails({
               >
                 <Text
                   style={{
-                    width: 54,
+                    width: 62,
                     color: statusColor(file.status, theme),
-                    fontSize: 10,
+                    fontSize: 11.5,
                     fontWeight: "600",
                   }}
                 >
@@ -135,28 +137,28 @@ export function CommitDetails({
                 </Text>
                 <Text
                   numberOfLines={2}
-                  style={{ flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: 11 }}
+                  style={{ flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: 12.5 }}
                 >
                   {file.oldPath ? `${file.oldPath} → ${file.path}` : file.path}
                 </Text>
                 <Text
                   style={{
-                    width: 48,
+                    width: 54,
                     textAlign: "right",
                     color: theme.colors.statusSuccess,
                     fontFamily: "monospace",
-                    fontSize: 10,
+                    fontSize: 11.5,
                   }}
                 >
                   {file.binary ? "Binary" : file.additions === null ? "—" : `+${file.additions}`}
                 </Text>
                 <Text
                   style={{
-                    width: 48,
+                    width: 54,
                     textAlign: "right",
                     color: theme.colors.statusDanger,
                     fontFamily: "monospace",
-                    fontSize: 10,
+                    fontSize: 11.5,
                   }}
                 >
                   {file.binary || file.deletions === null ? "" : `−${file.deletions}`}

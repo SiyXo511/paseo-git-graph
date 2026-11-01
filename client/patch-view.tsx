@@ -43,7 +43,7 @@ export function PatchView({
     <View style={{ flex: 1, minHeight: 0 }}>
       <View
         style={{
-          height: 30,
+          height: 34,
           paddingHorizontal: 8,
           flexDirection: "row",
           alignItems: "center",
@@ -57,11 +57,11 @@ export function PatchView({
           onPress={onBack}
           style={{ paddingVertical: 5, paddingRight: 10 }}
         >
-          <Text style={{ color: theme.colors.accent, fontSize: 11 }}>← Files</Text>
+          <Text style={{ color: theme.colors.accent, fontSize: 12.5 }}>← Files</Text>
         </Pressable>
         <Text
           numberOfLines={1}
-          style={{ flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: 11 }}
+          style={{ flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: 12.5 }}
         >
           {state.path}
         </Text>
@@ -71,32 +71,32 @@ export function PatchView({
           <ActivityIndicator size="small" color={theme.colors.foregroundMuted} />
         </View>
       ) : state.binary ? (
-        <Text style={{ padding: 14, color: theme.colors.foregroundMuted, fontSize: 11 }}>
+        <Text style={{ padding: 14, color: theme.colors.foregroundMuted, fontSize: 12.5 }}>
           Binary file — no textual patch is available.
         </Text>
       ) : state.error ? (
-        <Text style={{ padding: 14, color: theme.colors.statusDanger, fontSize: 11 }}>
+        <Text style={{ padding: 14, color: theme.colors.statusDanger, fontSize: 12.5 }}>
           {state.error}
         </Text>
       ) : lines.length === 0 ? (
-        <Text style={{ padding: 14, color: theme.colors.foregroundMuted, fontSize: 11 }}>
+        <Text style={{ padding: 14, color: theme.colors.foregroundMuted, fontSize: 12.5 }}>
           No textual changes.
         </Text>
       ) : (
         <ScrollView style={{ flex: 1, minHeight: 0 }}>
           <ScrollView horizontal bounces={false}>
-            <View style={{ minWidth: 760 }}>
+            <View style={{ minWidth: 860 }}>
               {lines.slice(0, visible).map((line, index) => (
                 <Text
                   key={`${index}:${line.text}`}
                   selectable
                   style={{
                     paddingHorizontal: 8,
-                    paddingVertical: 1,
+                    paddingVertical: 1.5,
                     color: lineColor(line.kind, theme),
                     backgroundColor: lineBackground(line.kind, theme),
                     fontFamily: "monospace",
-                    fontSize: 10,
+                    fontSize: 11.5,
                   }}
                 >
                   {line.text || " "}
@@ -108,7 +108,7 @@ export function PatchView({
                   onPress={() => setVisible((current) => current + LINE_CHUNK)}
                   style={{ padding: 10, alignItems: "center" }}
                 >
-                  <Text style={{ color: theme.colors.accent, fontSize: 11 }}>
+                  <Text style={{ color: theme.colors.accent, fontSize: 12.5 }}>
                     Show {Math.min(LINE_CHUNK, lines.length - visible)} more lines
                   </Text>
                 </Pressable>

@@ -224,7 +224,7 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
     >
       <View
         style={{
-          height: 34,
+          height: 38,
           paddingHorizontal: 7,
           flexDirection: "row",
           alignItems: "center",
@@ -257,8 +257,8 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
           onPress={() => setBranchPickerOpen(true)}
           style={({ pressed }) => ({
             maxWidth: compact ? 190 : 300,
-            height: 24,
-            paddingHorizontal: 8,
+            height: 29,
+            paddingHorizontal: 10,
             flexDirection: "row",
             alignItems: "center",
             gap: 5,
@@ -268,7 +268,7 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
             borderColor: `${theme.colors.accent}55`,
           })}
         >
-          <Icon name="GitBranch" size={12} color={theme.colors.accent} />
+          <Icon name="GitBranch" size={14} color={theme.colors.accent} />
           <Text
             numberOfLines={1}
             ellipsizeMode="middle"
@@ -276,13 +276,13 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
               minWidth: 0,
               flexShrink: 1,
               color: theme.colors.foreground,
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: "600",
             }}
           >
             {branchLabel}
           </Text>
-          <Icon name="ChevronDown" size={12} color={theme.colors.foregroundMuted} />
+          <Icon name="ChevronDown" size={14} color={theme.colors.foregroundMuted} />
         </Pressable>
         <View style={{ flex: 1 }} />
         {loading ? <ActivityIndicator size="small" color={theme.colors.foregroundMuted} /> : null}
@@ -298,7 +298,7 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
             borderBottomColor: `${theme.colors.statusDanger}66`,
           }}
         >
-          <Text style={{ color: theme.colors.statusDanger, fontSize: 10 }}>
+          <Text style={{ color: theme.colors.statusDanger, fontSize: 11.5 }}>
             {errorCopy?.title ?? "Refresh failed"} · {errorCopy?.detail ?? error}
           </Text>
         </View>

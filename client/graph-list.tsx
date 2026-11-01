@@ -10,14 +10,14 @@ import { GraphLanes, laneColor, maxGraphWidth } from "./graph-lanes";
 import { laneX } from "./graph-geometry";
 import { formatCommitDate } from "./format-date";
 
-const ROW_HEIGHT = 24;
+const ROW_HEIGHT = 28;
 const GRAPH_WIDTH_MIN = 180;
 const COMPACT_GRAPH_WIDTH_MIN = 96;
 const META_WIDTH = {
-  date: 132,
-  dateCompact: 116,
-  author: 92,
-  commit: 70,
+  date: 146,
+  dateCompact: 132,
+  author: 104,
+  commit: 76,
 } as const;
 
 function RefPill({
@@ -41,7 +41,7 @@ function RefPill({
     <View
       style={{
         maxWidth: compact ? 150 : 230,
-        height: 18,
+        height: 21,
         flexDirection: "row",
         alignItems: "center",
         borderRadius: 5,
@@ -53,8 +53,8 @@ function RefPill({
     >
       <View
         style={{
-          width: 16,
-          height: 16,
+          width: 18,
+          height: 18,
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: color,
@@ -62,7 +62,7 @@ function RefPill({
       >
         <Icon
           name={badge.kind === "tag" ? "Tag" : "GitBranch"}
-          size={9}
+          size={10}
           color={theme.colors.surface0}
         />
       </View>
@@ -74,7 +74,7 @@ function RefPill({
           flexShrink: 1,
           paddingHorizontal: 5,
           color: theme.colors.foreground,
-          fontSize: 10.5,
+          fontSize: 11.5,
           fontWeight: current ? "700" : "500",
         }}
       >
@@ -94,7 +94,7 @@ function RefPill({
             numberOfLines={1}
             style={{
               color: theme.colors.foregroundMuted,
-              fontSize: 9.5,
+              fontSize: 10.5,
               fontStyle: "italic",
             }}
           >
@@ -171,7 +171,7 @@ const CommitRow = memo(function CommitRow({
             minWidth: 0,
             flexShrink: 1,
             color: theme.colors.foreground,
-            fontSize: 12.5,
+            fontSize: 14,
             fontWeight: "500",
           }}
         >
@@ -183,7 +183,7 @@ const CommitRow = memo(function CommitRow({
         style={{
           width: compact ? META_WIDTH.dateCompact : META_WIDTH.date,
           color: theme.colors.foregroundMuted,
-          fontSize: compact ? 10.5 : 11.5,
+          fontSize: compact ? 12 : 12.5,
         }}
       >
         {formatCommitDate(item.row.date, compact)}
@@ -194,7 +194,7 @@ const CommitRow = memo(function CommitRow({
           style={{
             width: META_WIDTH.author,
             color: theme.colors.foregroundMuted,
-            fontSize: 11.5,
+            fontSize: 12.5,
           }}
         >
           {item.row.author}
@@ -206,7 +206,7 @@ const CommitRow = memo(function CommitRow({
           paddingRight: 10,
           color: theme.colors.foregroundMuted,
           fontFamily: "monospace",
-          fontSize: 10.5,
+          fontSize: 11.5,
         }}
       >
         {item.row.shortHash}
@@ -263,11 +263,11 @@ function WorkingTreeRow({
       </View>
       <Text
         numberOfLines={1}
-        style={{ flex: 1, color: theme.colors.foreground, fontSize: 12, fontWeight: "600" }}
+        style={{ flex: 1, color: theme.colors.foreground, fontSize: 13.5, fontWeight: "600" }}
       >
         Uncommitted changes ({item.count})
       </Text>
-      <Text style={{ width: 120, color: theme.colors.foregroundMuted, fontSize: 11 }}>
+      <Text style={{ width: 132, color: theme.colors.foregroundMuted, fontSize: 12 }}>
         {item.additions > 0 ? `+${item.additions}` : ""}{" "}
         {item.deletions > 0 ? `−${item.deletions}` : ""}
       </Text>
@@ -326,7 +326,7 @@ export function GraphList({
     <View style={{ flex: 1, minHeight: 0 }}>
       <View
         style={{
-          height: 31,
+          height: 35,
           flexDirection: "row",
           alignItems: "center",
           overflow: "hidden",
@@ -340,7 +340,7 @@ export function GraphList({
             width: graphWidth,
             paddingLeft: 9,
             color: theme.colors.foregroundMuted,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: "600",
             letterSpacing: 0.35,
           }}
@@ -351,7 +351,7 @@ export function GraphList({
           style={{
             flex: 1,
             color: theme.colors.foregroundMuted,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: "600",
             letterSpacing: 0.35,
           }}
@@ -362,7 +362,7 @@ export function GraphList({
           style={{
             width: compact ? META_WIDTH.dateCompact : META_WIDTH.date,
             color: theme.colors.foregroundMuted,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: "600",
             letterSpacing: 0.35,
           }}
@@ -374,7 +374,7 @@ export function GraphList({
             style={{
               width: META_WIDTH.author,
               color: theme.colors.foregroundMuted,
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: "600",
               letterSpacing: 0.35,
             }}
@@ -386,7 +386,7 @@ export function GraphList({
           style={{
             width: META_WIDTH.commit,
             color: theme.colors.foregroundMuted,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: "600",
             letterSpacing: 0.35,
           }}
@@ -466,9 +466,9 @@ export function GraphEmpty({
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 8 }}>
       <Icon name="GitBranch" size={20} color={theme.colors.foregroundMuted} />
-      <Text style={{ color: theme.colors.foreground, fontSize: 13, fontWeight: "600" }}>{title}</Text>
+      <Text style={{ color: theme.colors.foreground, fontSize: 14, fontWeight: "600" }}>{title}</Text>
       {detail ? (
-        <Text style={{ color: theme.colors.foregroundMuted, fontSize: 11, textAlign: "center" }}>
+        <Text style={{ color: theme.colors.foregroundMuted, fontSize: 12.5, textAlign: "center" }}>
           {detail}
         </Text>
       ) : null}
