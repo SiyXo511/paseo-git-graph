@@ -19,12 +19,14 @@ const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 type CursorData = {
   offset: number;
   fingerprint: string;
+  ref: string | null;
 };
 
 type GitPageInput = {
   directory: string;
   cursor?: string;
   limit: number;
+  ref?: string;
 };
 
 class GitReadError extends Error {}
@@ -65,11 +67,12 @@ function decodeCursor(value: string): CursorData | null {
       !Number.isInteger(parsed.offset) ||
       parsed.offset < 0 ||
       typeof parsed.fingerprint !== "string" ||
-      !/^[0-9a-f]{64}$/.test(parsed.fingerprint)
+      !/^[0-9a-f]{64}$/.test(parsed.fingerprint) ||
+      (parsed.ref !== null && typeof parsed.ref !== "string")
     ) {
       return null;
     }
-    return { offset: parsed.offset, fingerprint: parsed.fingerprint };
+    return { offset: parsed.offset, fingerprint: parsed.fingerprint, ref: parsed.ref };
   } catch {
     return null;
   }
@@ -228,24 +231,39 @@ export async function loadGraphPage(input: GitPageInput): Promise<GraphPage> {
 
   try {
     const fingerprint = await repositoryFingerprint(directory);
-    const cursor = input.cursor ? decodeCursor(input.cursor) : { offset: 0, fingerprint };
+    const refs = await readRefs(directory);
+    const selectedRef = input.ref
+      ? refs.find(
+          (ref) =>
+            ref.name === input.ref && (ref.kind === "local" || ref.kind === "remote"),
+        ) ?? null
+      : null;
+    if (input.ref && !selectedRef) {
+      return emptyPage(`Branch not found: ${input.ref}.`);
+    }
+    const requestedRef = input.ref ?? null;
+    const cursor = input.cursor
+      ? decodeCursor(input.cursor)
+      : { offset: 0, fingerprint, ref: requestedRef };
     if (!cursor) return emptyPage("Invalid continuation cursor.");
     if (cursor.fingerprint !== fingerprint) {
       return emptyPage("Repository refs changed while paging; refresh the graph.");
     }
+    if (cursor.ref !== requestedRef) {
+      return emptyPage("Branch selection changed while paging; refresh the graph.");
+    }
     const offset = cursor.offset;
-    const [log, refs, remotesOutput, head, workingTree] = await Promise.all([
+    const [log, remotesOutput, head, workingTree] = await Promise.all([
       git(directory, [
         "log",
         "--topo-order",
-        "--all",
+        ...(selectedRef ? [selectedRef.hash] : ["--all"]),
         "--decorate=short",
         "--date=iso-strict",
         "--pretty=format:%H%x1f%P%x1f%an%x1f%aI%x1f%D%x1f%s",
         `--skip=${offset}`,
         `-n${limit + 1}`,
       ]),
-      readRefs(directory),
       git(directory, ["remote"], { allowFailure: true }),
       readHead(directory),
       readWorkingTree(directory),
@@ -265,7 +283,7 @@ export async function loadGraphPage(input: GitPageInput): Promise<GraphPage> {
       head,
       workingTree,
       nextCursor: hasMore
-        ? encodeCursor({ offset: offset + limit, fingerprint })
+        ? encodeCursor({ offset: offset + limit, fingerprint, ref: requestedRef })
         : null,
       hasMore,
       error: null,

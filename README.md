@@ -14,9 +14,11 @@ The panel binds to that workspace automatically. It has no repository picker.
 
 ## What it shows
 
+- A branch-history selector for `All branches`, one local branch, or one remote-tracking branch. Selecting a branch reloads its reachable commit history without checking it out.
 - Local branches, remote-tracking branches, tags, `HEAD`, dates, authors, and short commit IDs.
+- Commit dates include hours, minutes, and seconds.
 - Continuous curved lanes for forks, merges, and octopus merges, including the working-tree connector.
-- The current working-tree change row when the checkout is dirty.
+- The current working-tree change row when the checkout is dirty and the selected history is `All branches` or the current branch.
 - An inline file summary when a commit is clicked.
 - A unified patch when a changed file is clicked.
 - 200 commits initially. Reaching the end of the loaded list requests the next 200. There is no total commit limit.

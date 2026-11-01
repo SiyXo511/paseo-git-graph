@@ -72,6 +72,23 @@ export function resetGraphPage(page: GraphPage, generation: number): GraphClient
   };
 }
 
+export function receiveFirstGraphPage(
+  current: GraphClientState | null,
+  page: GraphPage,
+  generation: number,
+): GraphClientState {
+  if (page.error && current) {
+    return {
+      ...current,
+      generation,
+      nextCursor: null,
+      hasMore: false,
+      error: page.error,
+    };
+  }
+  return resetGraphPage(page, generation);
+}
+
 export function mergeGraphPage(
   current: GraphClientState,
   page: GraphPage,
@@ -185,6 +202,7 @@ export function toDisplayRows(
   commits: GitCommit[],
   refs: GitRef[],
   workingTree: WorkingTreeSummary | null = null,
+  showWorkingTree = true,
 ): DisplayRow[] {
   const refsByName = new Map(refs.map((ref) => [ref.name, ref]));
   const branchColours = [2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0];
@@ -208,7 +226,7 @@ export function toDisplayRows(
     return { kind: "commit", row, badges: normalizeBadges(badges, branchColour) };
   });
 
-  if (!workingTree) return rows;
+  if (!workingTree || !showWorkingTree) return rows;
   const headRow = rows[0];
   const headCommit = headRow?.kind === "commit" ? headRow.row : null;
   if (headRow?.kind === "commit") {

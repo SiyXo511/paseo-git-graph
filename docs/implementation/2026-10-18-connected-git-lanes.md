@@ -2,7 +2,8 @@
 
 ## Goal
 
-Make branch paths read like VS Code Git Graph: one continuous lane through every row, smooth turns between lanes, and stable branch colors.
+Make branch paths read as one continuous lane through every row, with smooth
+turns between lanes and stable branch colors.
 
 ## Implementation notes
 
@@ -18,17 +19,22 @@ Make branch paths read like VS Code Git Graph: one continuous lane through every
 - Each graph row clips to its own bounds (`overflow: hidden`), so a row's shadow cannot cover the previous row's line tail at 24px boundaries.
 - Curve chords overlap by 2px at each end and sample the cubic 10 times; the overlap closes the wedge gap where two rotated rects meet at an angle.
 - The first-parent spine always keeps the leftmost lane. When a first parent was reserved on a lane further right, that reservation is pulled back into the current lane and the right lane curves in, instead of letting the whole later history inherit the branch column's indentation.
+- The history selector passes an optional validated branch ref to the page RPC. `All branches` keeps `--all`; a selected branch uses that ref's commit hash so the client receives only its reachable history.
+- Pagination cursors record the branch selection and are rejected if the user switches histories or the repository refs change.
+- The working-tree row is hidden for a non-current branch history because the workspace's uncommitted changes do not belong to that history.
+- Commit dates retain seconds in both full and compact layouts.
+- The panel measures its actual content width and switches to compact columns when a host sidebar reduces the available space.
 
 ## Verification
 
 - `npm run typecheck`
-- `npm test -- --reporter=dot`: 12 files, 38 tests
+- `npm test -- --reporter=dot`: 14 files, 48 tests
 - Real Paseo check on MyWeChat history and the 208-commit fixture, including the working-tree row.
 - Zoomed screenshot check that vertical lanes and cubic turns render as solid strokes, with no row-boundary dashes.
 - Side-by-side visual comparison with reference screenshots on the same repository.
+- Branch-history tests cover all branches, local branches, remote-tracking branches, disposed branches, and cursors crossing branch selections.
 
 ## Deferred
 
 - The renderer uses React Native views rather than SVG because the Paseo plugin runtime does not expose an SVG component.
 - Lane allocation still uses the existing `paseo-git-tree`-derived layout rather than a full branch-allocation algorithm.
-- A VS Code extension cannot be installed directly into Paseo; this remains a locally adapted Paseo plugin.

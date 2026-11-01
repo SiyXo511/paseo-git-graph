@@ -68,6 +68,7 @@ export const graphPageRpc = defineRpc({
     directory: z.string().min(1),
     cursor: z.string().min(1).max(2048).optional(),
     limit: z.number().int().positive().max(500).default(200),
+    ref: z.string().min(1).max(255).optional(),
   }),
   output: z.object({
     commits: z.array(gitCommitSchema),

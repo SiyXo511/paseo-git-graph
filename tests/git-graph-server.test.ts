@@ -42,6 +42,23 @@ function seedLinearHistory(directory: string, count: number): void {
   git(directory, "reset", "--hard", "main");
 }
 
+function seedBranchedHistory(directory: string): void {
+  writeFileSync(join(directory, "root.txt"), "root\n");
+  git(directory, "add", "root.txt");
+  git(directory, "commit", "-m", "root");
+
+  git(directory, "switch", "-c", "feature");
+  writeFileSync(join(directory, "feature.txt"), "feature\n");
+  git(directory, "add", "feature.txt");
+  git(directory, "commit", "-m", "feature only");
+
+  git(directory, "switch", "main");
+  writeFileSync(join(directory, "main.txt"), "main\n");
+  git(directory, "add", "main.txt");
+  git(directory, "commit", "-m", "main only");
+  git(directory, "update-ref", "refs/remotes/origin/feature", "feature");
+}
+
 afterEach(() => {
   for (const directory of directories.splice(0)) {
     rmSync(directory, { recursive: true, force: true });
@@ -135,5 +152,59 @@ describe("loadGraphPage", () => {
     });
     expect(stale.error).toContain("changed");
     expect(stale.commits).toEqual([]);
+  });
+
+  it("loads history reachable from a selected local or remote branch", async () => {
+    const directory = repository();
+    seedBranchedHistory(directory);
+
+    const all = await loadGraphPage({ directory, limit: 200 });
+    expect(all.commits.map((commit) => commit.subject)).toEqual(
+      expect.arrayContaining(["main only", "feature only"]),
+    );
+
+    const main = await loadGraphPage({ directory, limit: 200, ref: "main" });
+    expect(main.error).toBeNull();
+    expect(main.commits.map((commit) => commit.subject)).toContain("main only");
+    expect(main.commits.map((commit) => commit.subject)).not.toContain("feature only");
+
+    const feature = await loadGraphPage({ directory, limit: 200, ref: "feature" });
+    expect(feature.error).toBeNull();
+    expect(feature.commits.map((commit) => commit.subject)).toContain("feature only");
+    expect(feature.commits.map((commit) => commit.subject)).not.toContain("main only");
+
+    const remote = await loadGraphPage({
+      directory,
+      limit: 200,
+      ref: "origin/feature",
+    });
+    expect(remote.error).toBeNull();
+    expect(remote.commits.map((commit) => commit.hash)).toEqual(
+      feature.commits.map((commit) => commit.hash),
+    );
+  });
+
+  it("rejects a missing branch and a cursor issued for another branch", async () => {
+    const directory = repository();
+    seedBranchedHistory(directory);
+
+    const missing = await loadGraphPage({
+      directory,
+      limit: 200,
+      ref: "missing",
+    });
+    expect(missing.commits).toEqual([]);
+    expect(missing.error).toMatch(/branch/i);
+
+    const featureFirst = await loadGraphPage({ directory, limit: 1, ref: "feature" });
+    expect(featureFirst.nextCursor).toBeTruthy();
+    const crossed = await loadGraphPage({
+      directory,
+      limit: 1,
+      ref: "main",
+      cursor: featureFirst.nextCursor ?? undefined,
+    });
+    expect(crossed.commits).toEqual([]);
+    expect(crossed.error).toMatch(/branch/i);
   });
 });

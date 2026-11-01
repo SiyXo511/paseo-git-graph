@@ -11,9 +11,14 @@ fetch from a remote.
 
 ## Use
 
-Open the workspace tab menu and choose Git Graph. The panel loads 200 commits
-and appends the next 200 when the list reaches the end. Click a commit to see
-its file summary; click a file to load its unified patch.
+Open the workspace tab menu and choose Git Graph. Use the selector in the panel
+header to view all branches or only the history reachable from one local or
+remote-tracking branch. Switching this view never checks out the selected
+branch.
+
+The panel loads 200 commits and appends the next 200 when the list reaches the
+end. Click a commit to see its file summary; click a file to load its unified
+patch.
 
 The panel requires Paseo 0.11.4 or newer and a Git repository in the workspace.
 Git must be available on the daemon host. There are no accounts, tokens, or
