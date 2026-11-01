@@ -4,6 +4,7 @@ import { Icon } from "@getpaseo/plugin/client/react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { commitFilesRpc, commitPatchRpc, graphPageRpc, type CommitFile } from "../shared/git-graph";
+import { BranchPicker } from "./branch-picker";
 import {
   closeCommitDetail,
   failCommitDetail,
@@ -15,7 +16,7 @@ import { closePatch, initialPatchState, openPatch, receivePatch } from "./patch-
 import { GraphEmpty, GraphList } from "./graph-list";
 import {
   mergeGraphPage,
-  resetGraphPage,
+  receiveFirstGraphPage,
   toDisplayRows,
   visibleGraphError,
   type GraphClientState,
@@ -36,11 +37,13 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
   const [loadingMore, setLoadingMore] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
   const [panelWidth, setPanelWidth] = useState<number | null>(null);
+  const [selectedRef, setSelectedRef] = useState<string | null>(null);
+  const [branchPickerOpen, setBranchPickerOpen] = useState(false);
   const generation = useRef(0);
   const directory = workspace?.directory ?? null;
   const compact = layout.compact || (panelWidth !== null && panelWidth < 640);
 
-  const loadFirstPage = useCallback(async () => {
+  const loadFirstPage = useCallback(async (ref: string | null) => {
     if (!directory) return;
     const currentGeneration = generation.current + 1;
     generation.current = currentGeneration;
@@ -50,9 +53,13 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
     setLoadingMore(false);
     setRequestError(null);
     try {
-      const page = await getPage({ directory, limit: PAGE_SIZE });
+      const page = await getPage({
+        directory,
+        limit: PAGE_SIZE,
+        ...(ref ? { ref } : {}),
+      });
       if (generation.current === currentGeneration) {
-        setState(resetGraphPage(page, currentGeneration));
+        setState((current) => receiveFirstGraphPage(current, page, currentGeneration));
       }
     } catch (error) {
       if (generation.current === currentGeneration) {
@@ -65,7 +72,8 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
 
   useEffect(() => {
     setState(null);
-    void loadFirstPage();
+    setSelectedRef(null);
+    void loadFirstPage(null);
   }, [loadFirstPage]);
 
   const loadMore = useCallback(async () => {
@@ -87,6 +95,7 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
         directory,
         cursor,
         limit: PAGE_SIZE,
+        ...(selectedRef ? { ref: selectedRef } : {}),
       });
       if (generation.current === currentGeneration) {
         setState((current) =>
@@ -100,11 +109,27 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
     } finally {
       if (generation.current === currentGeneration) setLoadingMore(false);
     }
-  }, [directory, getPage, loading, loadingMore, state]);
+  }, [directory, getPage, loading, loadingMore, selectedRef, state]);
 
   const displayRows = useMemo(
-    () => (state ? toDisplayRows(state.commits, state.refs, state.workingTree) : []),
-    [state],
+    () =>
+      state
+        ? toDisplayRows(
+            state.commits,
+            state.refs,
+            state.workingTree,
+            selectedRef === null || selectedRef === state.head.branch,
+          )
+        : [],
+    [selectedRef, state],
+  );
+
+  const selectHistory = useCallback(
+    (ref: string | null) => {
+      setSelectedRef(ref);
+      void loadFirstPage(ref);
+    },
+    [loadFirstPage],
   );
 
   const toggleCommit = useCallback(
@@ -188,7 +213,7 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
     return <GraphEmpty title="Workspace unavailable" theme={theme} />;
   }
 
-  const branchLabel = state?.head.branch ?? (state?.head.sha ? "HEAD" : null);
+  const branchLabel = selectedRef ?? "All branches";
   const error = visibleGraphError(requestError, state?.error ?? null);
   const errorCopy = error ? graphErrorCopy(error) : null;
 
@@ -213,7 +238,7 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
           accessibilityRole="button"
           accessibilityLabel="Refresh Git Graph"
           disabled={loading}
-          onPress={() => void loadFirstPage()}
+          onPress={() => void loadFirstPage(selectedRef)}
           style={{
             width: 26,
             height: 26,
@@ -225,30 +250,40 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
         >
           <Icon name="RefreshCw" size={15} color={theme.colors.foreground} />
         </Pressable>
-        {branchLabel ? (
-          <View
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Choose branch history"
+          accessibilityState={{ expanded: branchPickerOpen }}
+          onPress={() => setBranchPickerOpen(true)}
+          style={({ pressed }) => ({
+            maxWidth: compact ? 190 : 300,
+            height: 24,
+            paddingHorizontal: 8,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 5,
+            borderRadius: 6,
+            backgroundColor: pressed ? theme.colors.surface2 : `${theme.colors.accent}18`,
+            borderWidth: 1,
+            borderColor: `${theme.colors.accent}55`,
+          })}
+        >
+          <Icon name="GitBranch" size={12} color={theme.colors.accent} />
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="middle"
             style={{
-              maxWidth: compact ? 160 : 280,
-              height: 22,
-              paddingHorizontal: 8,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 5,
-              borderRadius: 11,
-              backgroundColor: `${theme.colors.accent}18`,
-              borderWidth: 1,
-              borderColor: `${theme.colors.accent}55`,
+              minWidth: 0,
+              flexShrink: 1,
+              color: theme.colors.foreground,
+              fontSize: 11,
+              fontWeight: "600",
             }}
           >
-            <Icon name="GitBranch" size={12} color={theme.colors.accent} />
-            <Text
-              numberOfLines={1}
-              style={{ color: theme.colors.foreground, fontSize: 11, fontWeight: "600" }}
-            >
-              {branchLabel}
-            </Text>
-          </View>
-        ) : null}
+            {branchLabel}
+          </Text>
+          <Icon name="ChevronDown" size={12} color={theme.colors.foregroundMuted} />
+        </Pressable>
         <View style={{ flex: 1 }} />
         {loading ? <ActivityIndicator size="small" color={theme.colors.foregroundMuted} /> : null}
       </View>
@@ -300,6 +335,15 @@ export function GitGraphPanel({ theme, layout, workspaceId }: PluginWorkspacePan
           onBackToFiles={() => setPatchState((current) => closePatch(current))}
         />
       )}
+      <BranchPicker
+        refs={state?.refs ?? []}
+        selectedRef={selectedRef}
+        currentBranch={state?.head.branch ?? null}
+        open={branchPickerOpen}
+        onOpenChange={setBranchPickerOpen}
+        onSelect={selectHistory}
+        theme={theme}
+      />
     </View>
   );
 }

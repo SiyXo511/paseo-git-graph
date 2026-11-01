@@ -144,6 +144,23 @@ it("prepends the working-tree row only when the checkout is dirty", () => {
   });
 });
 
+it("hides the checkout's working-tree row for another branch history", () => {
+  const rows = toDisplayRows(
+    commits,
+    refs,
+    {
+      count: 3,
+      additions: 7,
+      deletions: 2,
+      untracked: 1,
+    },
+    false,
+  );
+
+  expect(rows).toHaveLength(2);
+  expect(rows.every((row) => row.kind === "commit")).toBe(true);
+});
+
 it("finds the list index of the selected commit", () => {
   const rows = toDisplayRows(commits, refs, {
     count: 1,

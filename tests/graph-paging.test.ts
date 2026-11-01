@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { mergeGraphPage, resetGraphPage, visibleGraphError } from "../client/graph-rows";
+import {
+  mergeGraphPage,
+  receiveFirstGraphPage,
+  resetGraphPage,
+  visibleGraphError,
+} from "../client/graph-rows";
 import type { GitCommit, GraphPage } from "../shared/git-graph";
 
 function commit(hash: string, parents: string[] = [], refs: string[] = []): GitCommit {
@@ -64,5 +69,20 @@ describe("graph paging", () => {
   it("ignores a response from an older request generation", () => {
     const current = resetGraphPage(page([commit("current")], null, false), 4);
     expect(mergeGraphPage(current, page([commit("stale")], null, false), 3)).toBe(current);
+  });
+
+  it("keeps the previous graph visible when a selected branch disappears", () => {
+    const current = resetGraphPage(page([commit("current")], "next", true), 4);
+    const failed = {
+      ...page([], null, false),
+      error: "Branch not found: gone.",
+    };
+
+    const next = receiveFirstGraphPage(current, failed, 5);
+
+    expect(next.commits.map((entry) => entry.hash)).toEqual(["current"]);
+    expect(next.error).toBe("Branch not found: gone.");
+    expect(next.hasMore).toBe(false);
+    expect(next.nextCursor).toBeNull();
   });
 });
