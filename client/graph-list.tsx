@@ -11,11 +11,11 @@ import { laneX } from "./graph-geometry";
 import { formatCommitDate } from "./format-date";
 
 const ROW_HEIGHT = 28;
+const COMPACT_ROW_HEIGHT = 46;
 const GRAPH_WIDTH_MIN = 180;
 const COMPACT_GRAPH_WIDTH_MIN = 96;
 const META_WIDTH = {
   date: 146,
-  dateCompact: 132,
   author: 104,
   commit: 76,
 } as const;
@@ -123,13 +123,53 @@ const CommitRow = memo(function CommitRow({
   selected: boolean;
   onPress: () => void;
 }) {
+  const subjectLine = (
+    <View
+      style={{
+        flex: compact ? undefined : 1,
+        minWidth: 0,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 7,
+        paddingRight: 10,
+      }}
+    >
+      {item.badges.slice(0, compact ? 2 : 3).map((badge) => (
+        <RefPill
+          key={`${badge.kind}:${badge.label}`}
+          badge={badge}
+          compact={compact}
+          current={badge.kind === "local" && badge.label === currentBranch}
+          theme={theme}
+        />
+      ))}
+      {item.badges.length > (compact ? 2 : 3) ? (
+        <Text style={{ color: theme.colors.foregroundMuted, fontSize: 10 }}>
+          +{item.badges.length - (compact ? 2 : 3)}
+        </Text>
+      ) : null}
+      <Text
+        numberOfLines={1}
+        style={{
+          minWidth: 0,
+          flexShrink: 1,
+          color: theme.colors.foreground,
+          fontSize: 14,
+          fontWeight: "500",
+        }}
+      >
+        {item.row.subject}
+      </Text>
+    </View>
+  );
+  const rowHeight = compact ? COMPACT_ROW_HEIGHT : ROW_HEIGHT;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ expanded: selected }}
       onPress={onPress}
       style={{
-        height: ROW_HEIGHT,
+        height: rowHeight,
         flexDirection: "row",
         alignItems: "center",
         overflow: "hidden",
@@ -138,79 +178,57 @@ const CommitRow = memo(function CommitRow({
         borderBottomColor: `${theme.colors.border}55`,
       }}
     >
-      <View style={{ width: graphWidth, height: ROW_HEIGHT }}>
-        <GraphLanes row={item.row} height={ROW_HEIGHT} width={graphWidth} theme={theme} />
+      <View style={{ width: graphWidth, height: rowHeight }}>
+        <GraphLanes row={item.row} height={rowHeight} width={graphWidth} theme={theme} />
       </View>
-      <View
-        style={{
-          flex: 1,
-          minWidth: 0,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 7,
-          paddingRight: 10,
-        }}
-      >
-        {item.badges.slice(0, compact ? 2 : 3).map((badge) => (
-          <RefPill
-            key={`${badge.kind}:${badge.label}`}
-            badge={badge}
-            compact={compact}
-            current={badge.kind === "local" && badge.label === currentBranch}
-            theme={theme}
-          />
-        ))}
-        {item.badges.length > (compact ? 2 : 3) ? (
-          <Text style={{ color: theme.colors.foregroundMuted, fontSize: 10 }}>
-            +{item.badges.length - (compact ? 2 : 3)}
+      {compact ? (
+        <View style={{ flex: 1, minWidth: 0, justifyContent: "center", gap: 3 }}>
+          {subjectLine}
+          <Text
+            numberOfLines={1}
+            style={{ paddingRight: 10, color: theme.colors.foregroundMuted, fontSize: 12 }}
+          >
+            {formatCommitDate(item.row.date, true)}
+            {"  "}
+            <Text style={{ fontFamily: "monospace", fontSize: 11.5 }}>{item.row.shortHash}</Text>
           </Text>
-        ) : null}
-        <Text
-          numberOfLines={1}
-          style={{
-            minWidth: 0,
-            flexShrink: 1,
-            color: theme.colors.foreground,
-            fontSize: 14,
-            fontWeight: "500",
-          }}
-        >
-          {item.row.subject}
-        </Text>
-      </View>
-      <Text
-        numberOfLines={1}
-        style={{
-          width: compact ? META_WIDTH.dateCompact : META_WIDTH.date,
-          color: theme.colors.foregroundMuted,
-          fontSize: compact ? 12 : 12.5,
-        }}
-      >
-        {formatCommitDate(item.row.date, compact)}
-      </Text>
-      {compact ? null : (
-        <Text
-          numberOfLines={1}
-          style={{
-            width: META_WIDTH.author,
-            color: theme.colors.foregroundMuted,
-            fontSize: 12.5,
-          }}
-        >
-          {item.row.author}
-        </Text>
+        </View>
+      ) : (
+        <>
+          {subjectLine}
+          <Text
+            numberOfLines={1}
+            style={{
+              width: META_WIDTH.date,
+              color: theme.colors.foregroundMuted,
+              fontSize: 12.5,
+            }}
+          >
+            {formatCommitDate(item.row.date, false)}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={{
+              width: META_WIDTH.author,
+              color: theme.colors.foregroundMuted,
+              fontSize: 12.5,
+            }}
+          >
+            {item.row.author}
+          </Text>
+          <Text
+            style={{
+              width: META_WIDTH.commit,
+              paddingRight: 10,
+              color: theme.colors.foregroundMuted,
+              fontFamily: "monospace",
+              fontSize: 11.5,
+            }}
+          >
+            {item.row.shortHash}
+          </Text>
+        </>
       )}
-      <Text
-        style={{
-          width: META_WIDTH.commit,
-          paddingRight: 10,
-          color: theme.colors.foregroundMuted,
-          fontFamily: "monospace",
-          fontSize: 11.5,
-        }}
-      >
-        {item.row.shortHash}
-      </Text>
     </Pressable>
   );
 });
@@ -358,41 +376,43 @@ export function GraphList({
         >
           DESCRIPTION
         </Text>
-        <Text
-          style={{
-            width: compact ? META_WIDTH.dateCompact : META_WIDTH.date,
-            color: theme.colors.foregroundMuted,
-            fontSize: 11,
-            fontWeight: "600",
-            letterSpacing: 0.35,
-          }}
-        >
-          DATE
-        </Text>
         {compact ? null : (
-          <Text
-            style={{
-              width: META_WIDTH.author,
-              color: theme.colors.foregroundMuted,
-              fontSize: 11,
-              fontWeight: "600",
-              letterSpacing: 0.35,
-            }}
-          >
-            AUTHOR
-          </Text>
+          <>
+            <Text
+              style={{
+                width: META_WIDTH.date,
+                color: theme.colors.foregroundMuted,
+                fontSize: 11,
+                fontWeight: "600",
+                letterSpacing: 0.35,
+              }}
+            >
+              DATE
+            </Text>
+            <Text
+              style={{
+                width: META_WIDTH.author,
+                color: theme.colors.foregroundMuted,
+                fontSize: 11,
+                fontWeight: "600",
+                letterSpacing: 0.35,
+              }}
+            >
+              AUTHOR
+            </Text>
+            <Text
+              style={{
+                width: META_WIDTH.commit,
+                color: theme.colors.foregroundMuted,
+                fontSize: 11,
+                fontWeight: "600",
+                letterSpacing: 0.35,
+              }}
+            >
+              COMMIT
+            </Text>
+          </>
         )}
-        <Text
-          style={{
-            width: META_WIDTH.commit,
-            color: theme.colors.foregroundMuted,
-            fontSize: 11,
-            fontWeight: "600",
-            letterSpacing: 0.35,
-          }}
-        >
-          COMMIT
-        </Text>
       </View>
       <FlatList
         ref={listRef}
@@ -438,7 +458,7 @@ export function GraphList({
         onEndReachedThreshold={0.35}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
           listRef.current?.scrollToOffset({
-            offset: Math.max(0, index * averageItemLength - ROW_HEIGHT),
+            offset: Math.max(0, index * averageItemLength - (compact ? COMPACT_ROW_HEIGHT : ROW_HEIGHT)),
             animated: true,
           });
         }}
